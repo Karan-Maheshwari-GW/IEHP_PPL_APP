@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: patient-service
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+          maximum-pool-size: 5          # Cap max active connections (default is 10)
+          minimum-idle: 1              # Only keep 1 connection open when idle (releases unused slots to Oracle)
+          idle-timeout: 30000          # 30 sec: close idle connections quickly to free up Oracle processes
+          max-lifetime: 600000         # 10 min: refresh connections cleanly
+          connection-timeout: 20000    # 20 sec before timeout
+          leak-detection-threshold: 20000 # Prints a warning stack trace if a transaction hangs or leaks a connection
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect:
+          oracle:
+            version: 11
+
+server:
+  port: 8083
+  servlet:
+    context-path: /patient
+
+eureka:
+  instance:
+    prefer-ip-address: false
+    hostname: localhost
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

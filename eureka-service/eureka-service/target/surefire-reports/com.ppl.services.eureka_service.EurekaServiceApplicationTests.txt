@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.ppl.services.eureka_service.EurekaServiceApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.06 s -- in com.ppl.services.eureka_service.EurekaServiceApplicationTests

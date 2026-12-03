@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: Doctor-service
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+          maximum-pool-size: 5          # Cap max active connections (default is 10)
+          minimum-idle: 1              # Only keep 1 connection open when idle (releases unused slots to Oracle)
+          idle-timeout: 30000          # 30 sec: close idle connections quickly to free up Oracle processes
+          max-lifetime: 600000         # 10 min: refresh connections cleanly
+          connection-timeout: 20000    # 20 sec before timeout
+          leak-detection-threshold: 20000 # Prints a warning stack trace if a transaction hangs or leaks a connection
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect  # Changed this
+
+  cloud:
+    inetutils:
+      preferred-networks:
+        - 192.168
+        - 10.0
+      ignored-interfaces:
+        - vEthernet.*
+        - VM.*
+        - docker.*
+
+  mail:
+    host: pplkhihov25.ppl.com.pk
+    port: 25
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: false
+          ssl:
+            enable: false
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
+app:
+  mail:
+    from: msd_ppl@ppl.com.pk
+  main:
+    allow-circular-references: true  # Added this
+    allow-bean-definition-overriding: true  # Added this
+    default-org-unit-id: 1096
+server:
+  port: 8082
+  servlet:
+    context-path: /doctor
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: "${spring.application.name}:${spring.cloud.client.ip-address}:${server.port}"  # Removed random.value
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: ${EUREKA_SERVER}
+
+birt:
+  file-server-path: "http://172.16.0.186/fileServer/attachments/"
+  #edit-path: "//172.16.0.186/fileServer/attachments/"
+  #edit-path: "D:/Ramp/www/fileServer/attachments/"   ${DB_PASSWORD}
+  edit-path: ${EDIT_PATH}
+  patient-attachment-path: "patient_attachments/"
+  birt-reports-output-folder: "tmp/birt_4_5/reports_output/"
+  connection-url: ${DB_URL:jdbc:oracle:thin:@localhost:1521:ORCL}
+  db-username: ${DB_USERNAME:hms}
+  db-password: ${DB_PASSWORD:hms}
+  rpt-library-classpath: "birt/birtLibrary/ihs_birt_library.rptlibrary"
+
+  logging:
+    level:
+      org.springframework.boot: TRACE
+      org.springframework.context: TRACE
+      org.springframework.beans: TRACE
+      org.springframework.boot.context.properties: DEBUG
+
+feedback:
+  #base-url: "http://localhost:8084"
+  base-url: "https://iehpapp-pakistanpetroleum.msappproxy.net"
+
+management:
+  endpoint:
+    shutdown:
+      access: unrestricted
+  endpoints:
+    web:
+      exposure:
+        include: health,info,shutdown

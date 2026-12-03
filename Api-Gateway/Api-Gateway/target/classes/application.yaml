@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: API-GATEWAY
+
+  cloud:
+    gateway:
+      routes:
+        - id: USER-AUTH-SERVICE
+          uri: lb://USER-AUTH-SERVICE
+          predicates:
+            - Path=/userauth/**
+          filters:
+            - StripPrefix=1
+
+
+        - id: DOCTOR-SERVICE
+          uri: lb://DOCTOR-SERVICE
+          predicates:
+            - Path=/doctor/**
+
+        - id: PATIENT-SERVICE
+          uri: lb://PATIENT-SERVICE
+          predicates:
+            - Path=/patient/**
+
+        - id: IEHP-CUSTOM-SERVICE
+          uri: lb://IEHP-CUSTOM-SERVICE
+          predicates:
+            - name: Path
+              args:
+                patterns:
+                  - /api/v1/feedback/**
+                  - /api/v1/feedback-comments/**
+                  - /api/v1/web-notifications/**
+
+
+
+server:
+  port: 8084
+
+eureka:
+  instance:
+    prefer-ip-address: false
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+
+management:
+  endpoint:
+    shutdown:
+      access: unrestricted
+  endpoints:
+    web:
+      exposure:
+        include: health,info,shutdown
